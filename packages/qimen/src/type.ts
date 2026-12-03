@@ -1,4 +1,5 @@
-import type {SolarTerm, SolarTime} from "tyme4ts";
+import type {SolarTermName} from "@iching/core/calendar";
+import type {WallClockTime} from "@iching/core/time";
 
 export type 五行 = "木" | "火" | "土" | "金" | "水";
 
@@ -34,31 +35,7 @@ export type 天干 = 陽天干 | 陰天干;
 
 export type 六十甲子 = `${陽天干}${陽地支}` | `${陰天干}${陰地支}`;
 
-export type 節氣 =
-    | "冬至"
-    | "惊蛰"
-    | "小寒"
-    | "大寒"
-    | "春分"
-    | "雨水"
-    | "清明"
-    | "立夏"
-    | "立春"
-    | "谷雨"
-    | "小满"
-    | "芒种"
-    | "夏至"
-    | "白露"
-    | "小暑"
-    | "大暑"
-    | "秋分"
-    | "立秋"
-    | "寒露"
-    | "立冬"
-    | "处暑"
-    | "霜降"
-    | "小雪"
-    | "大雪";
+export type 節氣 = SolarTermName;
 
 export type 八字 = [六十甲子, 六十甲子, 六十甲子, 六十甲子];
 
@@ -80,7 +57,8 @@ export interface QimenCell {
 }
 
 export interface QimenPan {
-    lunar: SolarTime;
+    /** 起盘钟面：调用方传入的那个钟面读数。 */
+    時間: WallClockTime;
     八字: 八字;
     上中下元: 上中下元;
     遁: 遁;
@@ -94,7 +72,7 @@ export interface QimenPan {
     驛馬: 四驛馬;
     空亡: 地支[];
     天乙星: 九星;
-    節氣: SolarTerm;
+    節氣: 節氣;
     旺相休囚死: [五行, 五行, 五行, 五行, 五行];
     九宮: QimenCell[];
 }

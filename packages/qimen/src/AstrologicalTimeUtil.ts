@@ -1,4 +1,4 @@
-import {地支, 天干} from "./type";
+import {地支, 天干} from "./type.ts";
 
 export type TimeType = "天顯時格" | "五不遇時" | "時干入墓" | null;
 

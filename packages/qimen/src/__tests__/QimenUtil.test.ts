@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 
-import {QimenUtil} from "../QimenUtil";
-import {三奇六儀} from "../type";
+import {QimenUtil} from "../QimenUtil.ts";
+import {三奇六儀} from "../type.ts";
 
 describe("QimenUtil", () => {
     it("陰遁 / 陽遁", () => {

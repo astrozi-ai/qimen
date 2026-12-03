@@ -13,13 +13,15 @@ Want a full chart reading? Try it on [AstroZi](https://astrozi.ai).
 
 | Package | What it does | Status |
 | --- | --- | --- |
-| [`@iching/qimen-core`](packages/qimen-core) | Full chart casting (排盘) from a `tyme4ts` solar time: dun, ju, plates, stars, doors, gods, zhi fu/zhi shi, void, horse | planned |
+| [`@iching/qimen`](packages/qimen) | Full chart casting (排盘) from a wall-clock time and an explicit day boundary: dun, ju, plates, stars, doors, gods, zhi fu/zhi shi, void, horse | planned |
+
+Shared primitives (干支, 四柱, 节气) come from [`@iching/core`](https://github.com/astrozi-ai/iching). `@iching/qimen` is generated from its source repository; `packages/qimen/source.json` records the commit it came from.
 
 ## Scope
 
 This repository calculates charts. It does not interpret them: 格局 (pattern) tables, scoring, 神煞 and UI rendering are not part of this package.
 
-Calendar and ganzhi conversion use [`tyme4ts`](https://github.com/6tail/tyme4ts). Pan fields are calendar-numeric and timezone-independent; the four pillars (八字) follow tyme4ts's exact-moment term boundaries, while the dun/ju switch follows the solar-term day (交节日当天即用新节气).
+Pan fields are calendar-numeric and timezone-independent. The caller passes the day boundary rule for the day and hour pillars; the dun/ju switch follows the solar-term day (交节日当天即用新节气). Every rule the chart applies, and where its source still has to be confirmed, is listed in [`packages/qimen/src/provenance.ts`](packages/qimen/src/provenance.ts).
 
 ## Development
 

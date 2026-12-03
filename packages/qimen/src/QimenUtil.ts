@@ -1,5 +1,5 @@
-import {QimenCell, QimenPan, 三奇六儀} from "./type";
-import type {上中下元, 九星, 五行, 八神, 八門, 六儀, 六十甲子, 四驛馬, 地支, 天干, 宮位, 局數, 旬首, 節氣, 遁} from "./type";
+import {QimenCell, QimenPan, 三奇六儀} from "./type.ts";
+import type {上中下元, 九星, 五行, 八神, 八門, 六儀, 六十甲子, 四驛馬, 地支, 天干, 宮位, 局數, 旬首, 節氣, 遁} from "./type.ts";
 import {
     三奇六儀序,
     上中下元表,
@@ -19,10 +19,10 @@ import {
     轉盤轉飛星序,
     飛星轉轉盤序,
     驛馬表,
-} from "./dictionary";
-import type {SolarTerm, SolarTime} from "tyme4ts";
-import {LunarUtil} from "./LunarUtil";
-import {QimenFormatUtil} from "./FormatUtil";
+} from "./dictionary.ts";
+import type {ImplementedDayBoundaryRule} from "@iching/core";
+import type {WallClockTime} from "@iching/core/time";
+import {LunarUtil} from "./LunarUtil.ts";
 
 const 循環數 = (num: number, min: number, max: number) => {
     const range = max - min + 1;
@@ -36,18 +36,18 @@ const 陰遁或陽遁 = (節氣: 節氣): 遁 => {
     return Object.keys(節氣遁表)[index] as 遁;
 };
 
-const 上中下元 = (日干支: 六十甲子): 上中下元 => {
+const 求上中下元 = (日干支: 六十甲子): 上中下元 => {
     const index = Object.values(上中下元表).findIndex(上中下元 => 上中下元.includes(日干支));
     return Object.keys(上中下元表)[index] as 上中下元;
 };
 
-const 局數 = (節氣: 節氣, 上中下元: 上中下元): 局數 => {
+const 求局數 = (節氣: 節氣, 上中下元: 上中下元): 局數 => {
     const index = Object.keys(局數表).findIndex(_ => _ === 節氣);
     const [上元, 中元, 下元] = Object.values(局數表)[index];
     return {上元, 中元, 下元}[上中下元];
 };
 
-const 旬首 = (時干支: 六十甲子) => {
+const 求旬首 = (時干支: 六十甲子) => {
     const index = Object.values(旬首表).findIndex(旬首 => 旬首.includes(時干支));
     return Object.keys(旬首表)[index] as 旬首;
 };
@@ -90,8 +90,8 @@ const 地盤干 = (遁: 遁, 局數: 局數): 三奇六儀[] => {
 
 const 計算遁干索引 = (地盤干: 三奇六儀[], 遁干: 六儀): number => {
     const 地盤干轉盤序 = 飛星轉轉盤序.map(_ => 地盤干[_ - 1]);
-    let 遁干索引 = 地盤干轉盤序.findIndex(_ => _ === 遁干);
-    return (遁干索引 = 遁干索引 === -1 ? 宮位轉盤序.indexOf("坤二宮") : 遁干索引);
+    const 遁干索引 = 地盤干轉盤序.findIndex(_ => _ === 遁干);
+    return 遁干索引 === -1 ? 宮位轉盤序.indexOf("坤二宮") : 遁干索引;
 };
 
 const 計算時干索引 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): number => {
@@ -114,7 +114,7 @@ const 天盤干 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): (
     return 轉盤轉飛星序.map(_ => (_ ? result[_ - 1] : undefined));
 };
 
-const 八神 = (地盤干: 三奇六儀[], 遁: 遁, 遁干: 六儀, 時干: 天干): (八神 | undefined)[] => {
+const 求八神 = (地盤干: 三奇六儀[], 遁: 遁, 遁干: 六儀, 時干: 天干): (八神 | undefined)[] => {
     const result: (八神 | undefined)[] = [];
     const 時干索引 = 計算時干索引(地盤干, 遁干, 時干);
 
@@ -130,7 +130,7 @@ const 八神 = (地盤干: 三奇六儀[], 遁: 遁, 遁干: 六儀, 時干: 天
     return 轉盤轉飛星序.map(_ => (_ ? result[_ - 1] : undefined));
 };
 
-const 九星 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): (九星 | undefined)[] => {
+const 求九星 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): (九星 | undefined)[] => {
     const arr: (九星 | undefined)[] = [];
 
     const 遁干索引 = 計算遁干索引(地盤干, 遁干);
@@ -165,7 +165,7 @@ const 值使門 = (地盤干: 三奇六儀[], 遁: 遁, 遁干: 六儀, 時干: 
     return [八門, 宮位飛星序[循環數(宮位數 + 天干序.indexOf(時干) * (遁 === "陽遁" ? 1 : -1), 0, 8)]];
 };
 
-const 八門 = (值使門: 八門, 宮位: 宮位): (八門 | undefined)[] => {
+const 求八門 = (值使門: 八門, 宮位: 宮位): (八門 | undefined)[] => {
     const arr: (八門 | undefined)[] = [];
     for (let i = 0; i < 8; i++) {
         arr[循環數(i + 宮位轉盤序.indexOf(宮位 === "中五宮" ? "坤二宮" : 宮位), 0, 7)] = 八門序[循環數(i + 八門序.indexOf(值使門), 0, 7)];
@@ -178,21 +178,20 @@ const 宮位地支 = (宮位: 宮位): 地支[] => {
     return 宮位地支表[宮位];
 };
 
-const create = (time: SolarTime): QimenPan => {
-    const [yearStem, monthStem, dayStem, hourStem] = LunarUtil.八字(time);
+const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule): QimenPan => {
+    const [yearStem, monthStem, dayStem, hourStem] = LunarUtil.八字(time, dayBoundaryRule);
     const monthGan = monthStem[1] as 地支;
 
     const hourGan = hourStem[0] as 天干;
     const hourZhi = hourStem[1] as 地支;
 
-    const solarTerm = LunarUtil.節氣(time);
-    const solarTermName = solarTerm.getName() as 節氣;
+    const solarTermName = LunarUtil.節氣(time);
 
     const yinOrYangDun = 陰遁或陽遁(solarTermName);
-    const upperMiddleLowerSector = 上中下元(dayStem);
-    const inning = 局數(solarTermName, upperMiddleLowerSector);
+    const upperMiddleLowerSector = 求上中下元(dayStem);
+    const inning = 求局數(solarTermName, upperMiddleLowerSector);
 
-    const daysHead = 旬首(hourStem);
+    const daysHead = 求旬首(hourStem);
     const dunGan = 遁干(daysHead);
 
     // 地盤干
@@ -205,13 +204,13 @@ const create = (time: SolarTime): QimenPan => {
     const [emissaryDoor, emissaryCell] = 值使門(earthGans, yinOrYangDun, dunGan, hourGan);
 
     // 八神
-    const eightGods = 八神(earthGans, yinOrYangDun, dunGan, hourGan);
+    const eightGods = 求八神(earthGans, yinOrYangDun, dunGan, hourGan);
 
     // 九星
-    const nineStars = 九星(earthGans, dunGan, hourGan);
+    const nineStars = 求九星(earthGans, dunGan, hourGan);
 
     // 八門
-    const eightDoors = 八門(emissaryDoor, emissaryCell);
+    const eightDoors = 求八門(emissaryDoor, emissaryCell);
 
     // 天乙
     const tianYiStar = 天乙(skyGans, nineStars, hourGan);
@@ -226,7 +225,7 @@ const create = (time: SolarTime): QimenPan => {
     const horse = 驛馬(hourZhi);
 
     return {
-        lunar: time,
+        時間: time,
         八字: [yearStem, monthStem, dayStem, hourStem],
         上中下元: upperMiddleLowerSector,
         遁: yinOrYangDun,
@@ -240,7 +239,7 @@ const create = (time: SolarTime): QimenPan => {
         空亡: voidZhis,
         天乙星: tianYiStar,
         驛馬: horse,
-        節氣: solarTerm,
+        節氣: solarTermName,
         旺相休囚死: seasonCycle,
         九宮: earthGans.map(
             (_, index) =>
@@ -258,78 +257,22 @@ const create = (time: SolarTime): QimenPan => {
     };
 };
 
-const prettyLog = (qimenPan: QimenPan) => {
-    const printCell = (cell: QimenCell) => {
-        return `${cell.天盤干.length ? `${cell.天盤干}+` : ""}${cell.地盤干} ${cell.八神 ?? ""} ${cell.九星 ?? ""} ${cell.八門 ?? ""} ${cell.宮位}${cell.是否空亡 ? " (空)" : ""}${
-            cell.是否驛馬 ? " (馬)" : ""
-        }`;
-    };
-
-    const [年, 月, 日, 時] = qimenPan.八字;
-
-    const 節氣 = qimenPan.節氣;
-    const 前節 = (() => {
-        let term = 節氣;
-        do {
-            term = term.next(-1);
-        } while (!term.isJie());
-        return term;
-    })();
-    const 前氣 = (() => {
-        let term = 節氣;
-        do {
-            term = term.next(-1);
-        } while (!term.isQi());
-        return term;
-    })();
-    const 時支 = qimenPan.lunar.getLunarHour().getEightChar().getHour().getEarthBranch().getName();
-
-    console.log(`${qimenPan.lunar.toString()}
-${qimenPan.lunar.getLunarHour().getLunarDay().toString()}${時支}時
-${前節.getName()} (${前節.getSolarDay().toString()})
-${前氣.getName()} (${前氣.getSolarDay().toString()})
-${qimenPan.上中下元}${qimenPan.遁}${QimenFormatUtil.中文局數(qimenPan.局數)}局`);
-
-    console.table(
-        [
-            {時: 時[0], 日: 日[0], 月: 月[0], 年: 年[0]},
-            {時: 時[1], 日: 日[1], 月: 月[1], 年: 年[1]},
-        ],
-        ["時", "日", "月", "年"]
-    );
-
-    console.table([
-        [printCell(qimenPan.九宮[3]), printCell(qimenPan.九宮[8]), printCell(qimenPan.九宮[1])],
-        [printCell(qimenPan.九宮[2]), printCell(qimenPan.九宮[4]), printCell(qimenPan.九宮[6])],
-        [printCell(qimenPan.九宮[7]), printCell(qimenPan.九宮[0]), printCell(qimenPan.九宮[5])],
-    ]);
-
-    console.table({
-        值符: `${qimenPan.旬首}${qimenPan.遁干} ${qimenPan.值符星}落${qimenPan.值符落宮}`,
-        值使: `${qimenPan.值使門}落${qimenPan.值使落宮}`,
-        天乙: qimenPan.天乙星,
-    });
-
-    console.table([{旺: qimenPan.旺相休囚死[0], 相: qimenPan.旺相休囚死[1], 休: qimenPan.旺相休囚死[2], 囚: qimenPan.旺相休囚死[3], 死: qimenPan.旺相休囚死[4]}], ["旺", "相", "休", "囚", "死"]);
-};
-
 export const QimenUtil = Object.freeze({
     陰遁或陽遁,
-    上中下元,
-    局數,
-    旬首,
+    上中下元: 求上中下元,
+    局數: 求局數,
+    旬首: 求旬首,
     遁干,
     地盤干,
     天盤干,
-    八神,
-    九星,
+    八神: 求八神,
+    九星: 求九星,
     值符落宮,
     值使門,
-    八門,
+    八門: 求八門,
     空亡,
     驛馬,
     天乙,
     旺相休囚死,
     create,
-    prettyLog,
 });

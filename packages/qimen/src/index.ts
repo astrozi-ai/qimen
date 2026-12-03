@@ -1,24 +1,24 @@
 /**
  * 奇門遁甲排盤系統
  *
- * 完整的奇門遁甲排盤算法實現
+ * 奇門遁甲排盤：自 astrozi-ai/qimen `packages/qimen-core`（ab1f4ad）迁入，规则出处与待补清单见 `./provenance.ts`。
  *
  * @example
  * ```typescript
- * import {QimenUtil} from "./QimenUtil";
- * import {SolarTime} from "tyme4ts";
+ * import {QimenUtil} from "@iching/qimen";
  *
- * const qimenPan = QimenUtil.create(SolarTime.fromYmdHms(2024, 5, 10, 14, 30, 0));
- * QimenUtil.prettyLog(qimenPan);
+ * const pan = QimenUtil.create({year: 2024, month: 5, day: 10, hour: 14, minute: 30, second: 0}, "zi-hour-23");
  * ```
  *
  * @packageDocumentation
  */
 
 // 主要工具類
-export {QimenUtil} from "./QimenUtil";
-export {LunarUtil} from "./LunarUtil";
-export {QimenFormatUtil} from "./FormatUtil";
+export {QIMEN_LINEAGE, QIMEN_RULE_PROVENANCE} from "./provenance.ts";
+export type {QimenRuleProvenance, QimenRuleStatus} from "./provenance.ts";
+export {QimenUtil} from "./QimenUtil.ts";
+export {LunarUtil} from "./LunarUtil.ts";
+export {QimenFormatUtil} from "./FormatUtil.ts";
 
 // 類型定義
 export type {
@@ -54,7 +54,7 @@ export type {
     QimenCell,
     QimenPan,
     十二長生,
-} from "./type";
+} from "./type.ts";
 
 // 導出常量（查表數據）
 export {
@@ -77,4 +77,4 @@ export {
     局數表,
     旺相休囚死表,
     宮位地支表,
-} from "./dictionary";
+} from "./dictionary.ts";

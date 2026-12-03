@@ -1,0 +1,47 @@
+{
+  "name": "@iching/qimen",
+  "version": "0.0.0",
+  "description": "Qi Men Dun Jia (奇门遁甲) chart facts: yin/yang dun, ju number, earth and heaven plates, nine stars, eight doors, eight deities, zhi fu/zhi shi, void and horse.",
+  "keywords": [
+    "qimen",
+    "qimen-dunjia",
+    "paipan",
+    "chinese-metaphysics",
+    "奇门遁甲",
+    "奇門遁甲",
+    "排盘",
+    "术数"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/astrozi-ai/qimen.git",
+    "directory": "packages/qimen"
+  },
+  "homepage": "https://github.com/astrozi-ai/qimen#readme",
+  "bugs": "https://github.com/astrozi-ai/qimen/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@iching/core": "0.2.0"
+  }
+}

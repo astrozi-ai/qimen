@@ -1,12 +1,14 @@
 import {describe, expect, it} from "vitest";
-import {SolarTime} from "tyme4ts";
 import {readFileSync} from "node:fs";
-import {QimenUtil} from "../QimenUtil";
-import type {QimenPan} from "../type";
+import {QimenUtil} from "../QimenUtil.ts";
+import type {QimenPan} from "../type.ts";
 
 // Golden fixture: expected structured pan output for fixed solar datetimes,
 // stored in src/__fixtures__/golden-pans.json. The projection below is the
 // contract the fixture records; a regression in any plate field fails here.
+// The fixture is byte-identical to astrozi-ai/qimen ab1f4ad. Its datetimes are synthetic chart
+// moments, not birth data. Its `lunar` label checked tyme4ts, not this package, and is not asserted;
+// the cases run with `zi-hour-23`, the day boundary the upstream code used implicitly.
 interface GoldenCase {
     solar: string;
     lunar: string;
@@ -28,7 +30,7 @@ function projectPan(pan: QimenPan) {
         空亡: pan.空亡,
         天乙星: pan.天乙星,
         驛馬: pan.驛馬,
-        節氣: pan.節氣.getName(),
+        節氣: pan.節氣,
         旺相休囚死: pan.旺相休囚死,
         九宮: pan.九宮.map(cell => ({
             八神: cell.八神,
@@ -50,10 +52,8 @@ describe.each(fixture.cases)("QimenUtil.create golden $solar", c => {
         const [datePart, timePart] = c.solar.split(" ");
         const [y, m, d] = datePart.split("-").map(Number);
         const [h, mi] = timePart.split(":").map(Number);
-        const time = SolarTime.fromYmdHms(y, m, d, h, mi, 0);
-        const pan = QimenUtil.create(time);
+        const pan = QimenUtil.create({year: y, month: m, day: d, hour: h, minute: mi, second: 0}, "zi-hour-23");
 
-        expect(pan.lunar.getLunarHour().getLunarDay().toString()).toEqual(c.lunar);
         expect(projectPan(pan)).toEqual(c.pan);
     });
 });
