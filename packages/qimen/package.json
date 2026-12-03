@@ -42,6 +42,6 @@
     "provenance": true
   },
   "dependencies": {
-    "@iching/core": "0.2.0"
+    "@iching/core": "0.3.0"
   }
 }
