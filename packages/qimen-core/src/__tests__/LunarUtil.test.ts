@@ -1,4 +1,4 @@
-import {describe, expect, it} from "bun:test";
+import {describe, expect, it} from "vitest";
 import {SolarTime} from "tyme4ts";
 import {LunarUtil} from "../LunarUtil";
 
