@@ -1,4 +1,4 @@
-import {describe, expect, it} from "bun:test";
+import {describe, expect, it} from "vitest";
 
 import {QimenUtil} from "../QimenUtil";
 import {三奇六儀} from "../type";

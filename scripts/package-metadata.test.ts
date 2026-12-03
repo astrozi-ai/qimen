@@ -1,10 +1,10 @@
 // Guards the metadata every published package must carry, so a release
 // cannot go out without its license, repository link or public access.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(import.meta.dir, "..");
+const root = join(import.meta.dirname, "..");
 const packageDirs = readdirSync(join(root, "packages"));
 
 describe.each(packageDirs)("packages/%s", (dir) => {
