@@ -61,8 +61,7 @@
       "**/*.js",
       "**/*.mjs",
       "!**/node_modules",
-      "!**/dist",
-      "!packages/qimen-core"
+      "!**/dist"
     ]
   },
   "overrides": [

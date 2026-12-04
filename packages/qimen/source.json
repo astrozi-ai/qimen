@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "package": "@iching/qimen",
+  "version": "0.0.0",
+  "source": {
+    "repository": "fortune-algo",
+    "commit": "5a528b0f1a7523597813ea61b17dde9727465f05",
+    "path": "open/qimen",
+    "dirty": false
+  },
+  "tree": {
+    "algorithm": "sha256",
+    "digest": "d4935e299f369c0be11afd1f9cb0bffc20177bb4f3662df5a779f1d92727fb90"
+  }
+}
