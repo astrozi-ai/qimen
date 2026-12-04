@@ -1,4 +1,4 @@
-import {局數, 遁} from "./type";
+import {局數, 遁} from "./type.ts";
 
 const 中文局數 = (num: 局數) => {
     switch (num) {

@@ -1,6 +1,6 @@
-import {describe, expect, it} from "bun:test";
+import {describe, expect, it} from "vitest";
 
-import {QimenFormatUtil} from "../FormatUtil";
+import {QimenFormatUtil} from "../FormatUtil.ts";
 
 describe("FormatUtil", () => {
     it("should work as expected", () => {

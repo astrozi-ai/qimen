@@ -13,13 +13,13 @@ Want a full chart reading? Try it on [AstroZi](https://astrozi.ai).
 
 | Package | What it does | Status |
 | --- | --- | --- |
-| [`@iching/qimen-core`](packages/qimen-core) | Full chart casting (排盘) from a `tyme4ts` solar time: dun, ju, plates, stars, doors, gods, zhi fu/zhi shi, void, horse | planned |
+| [`@iching/qimen`](packages/qimen) | Chart facts (排盘): dun, ju, earth and heaven plates, stars, doors, deities, zhi fu/zhi shi, void, horse | pre-release |
 
 ## Scope
 
 This repository calculates charts. It does not interpret them: 格局 (pattern) tables, scoring, 神煞 and UI rendering are not part of this package.
 
-Calendar and ganzhi conversion use [`tyme4ts`](https://github.com/6tail/tyme4ts). Pan fields are calendar-numeric and timezone-independent; the four pillars (八字) follow tyme4ts's exact-moment term boundaries, while the dun/ju switch follows the solar-term day (交节日当天即用新节气).
+Calendar and ganzhi conversion use [`@iching/core`](https://github.com/astrozi-ai/iching). `packages/qimen` is exported from a private source repository (see its `source.json`); change it there, not here.
 
 ## Development
 
