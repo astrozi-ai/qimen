@@ -1,9 +1,10 @@
 import {QimenCell, QimenPan, 三奇六儀} from "./type.ts";
-import type {上中下元, 九星, 五行, 八神, 八門, 六儀, 六十甲子, 四驛馬, 地支, 天干, 宮位, 局數, 旬首, 節氣, 遁} from "./type.ts";
+import type {上中下元, 九星, 八神, 八門, 六儀, 六十甲子, 四驛馬, 地支, 天干, 宮位, 局數, 旬首, 定局法, 排盤法, 旺相, 節氣, 遁} from "./type.ts";
 import {
     三奇六儀序,
     上中下元表,
     九星序,
+    九星飛星序,
     八神序,
     八門序,
     六儀遁表,
@@ -13,16 +14,17 @@ import {
     宮位飛星序,
     局數表,
     旬首表,
-    旺相休囚死表,
+    九星五行表,
     空亡表,
     節氣遁表,
     轉盤轉飛星序,
     飛星轉轉盤序,
     驛馬表,
 } from "./dictionary.ts";
-import type {ImplementedDayBoundaryRule} from "@iching/core";
+import {BRANCH_ELEMENTS, ELEMENT_CONTROLS, ELEMENT_GENERATES, type ImplementedDayBoundaryRule} from "@iching/core";
 import type {WallClockTime} from "@iching/core/time";
 import {LunarUtil} from "./LunarUtil.ts";
+import {ZhiRunUtil, type 用局} from "./ZhiRunUtil.ts";
 
 const 循環數 = (num: number, min: number, max: number) => {
     const range = max - min + 1;
@@ -34,6 +36,18 @@ const 循環數 = (num: number, min: number, max: number) => {
 const 陰遁或陽遁 = (節氣: 節氣): 遁 => {
     const index = Object.values(節氣遁表).findIndex(遁 => 遁.includes(節氣));
     return Object.keys(節氣遁表)[index] as 遁;
+};
+
+const 定局表: Readonly<Record<定局法, (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule) => 用局>> = {
+    "zhi-run": (time, dayBoundaryRule) => ZhiRunUtil.定局(time, dayBoundaryRule),
+    "chai-bu": time => ({節氣: LunarUtil.節氣(time), 置閏: false}),
+};
+
+/** 按调用方选的定局法定用哪一节气之局：置闰法走 ZhiRunUtil，拆补法直接用当天实际节气。不认的定局法直接报错，不替调用方挑。 */
+const 定局 = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule, method: 定局法): 用局 => {
+    const by = Object.hasOwn(定局表, method) ? 定局表[method] : undefined;
+    if (by === undefined) throw new Error(`未知的定局法：${String(method)}（只认 "zhi-run" 或 "chai-bu"）`);
+    return by(time, dayBoundaryRule);
 };
 
 const 求上中下元 = (日干支: 六十甲子): 上中下元 => {
@@ -144,13 +158,59 @@ const 求九星 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): (
     return 轉盤轉飛星序.map(_ => (_ ? arr[_ - 1] : undefined));
 };
 
-const 天乙 = (天盤干: (三奇六儀 | undefined)[], 九星: (九星 | undefined)[], 時干: 天干): 九星 => {
-    const index = 天盤干.findIndex(_ => _ === 時干);
-    return index === -1 || index === 4 ? "天禽" : (九星[index] as 九星);
+/** 一宫天盘：转盘下坤二宫另带随天芮寄坤的中五宫之干，飞盘下每宫一干。 */
+interface 天盤 {
+    九星: (九星 | undefined)[];
+    天盤干: 三奇六儀[][];
+}
+
+/**
+ * 飞盘：值符星加时干在地盘所在宫（时干为甲用遁干），九星按本宫洛书数整体平移飞布九宫，
+ * 每星带本宫地盘干为天盘干；天禽照常飞，中五宫也有星（《協紀》卷三十五按语与二式）。
+ */
+const 飛盤 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): 天盤 => {
+    const 本宮 = 地盤干.indexOf(遁干);
+    const 落宮 = 地盤干.indexOf(時干 === "甲" ? 遁干 : (時干 as 三奇六儀));
+    const 來自 = (宮: number) => 循環數(宮 - (落宮 - 本宮), 0, 8);
+    return {
+        九星: 宮位飛星序.map((_, 宮) => 九星飛星序[來自(宮)]),
+        天盤干: 宮位飛星序.map((_, 宮) => [地盤干[來自(宮)]]),
+    };
 };
 
-const 旺相休囚死 = (月支: 地支): [五行, 五行, 五行, 五行, 五行] => {
-    return 旺相休囚死表[月支];
+/** 转盘：九星、天盘干沿外八宫转，中五宫无星，中五宫之干随天芮寄坤。 */
+const 轉盤 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干): 天盤 => {
+    const 九星 = 求九星(地盤干, 遁干, 時干);
+    const 干 = 天盤干(地盤干, 遁干, 時干);
+    return {
+        九星,
+        天盤干: 干.map((one, 宮) => (宮 === 九星.indexOf("天芮") ? [one as 三奇六儀, 地盤干[4]] : one ? [one] : [])),
+    };
+};
+
+const 排盤表: Readonly<Record<排盤法, (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干) => 天盤>> = {
+    "zhuan-pan": 轉盤,
+    "fei-pan": 飛盤,
+};
+
+/** 按调用方选的排盘法排九星和天盘干。不认的排盘法直接报错，不替调用方挑。 */
+const 排天盤 = (地盤干: 三奇六儀[], 遁干: 六儀, 時干: 天干, plate: 排盤法): 天盤 => {
+    const by = Object.hasOwn(排盤表, plate) ? 排盤表[plate] : undefined;
+    if (by === undefined) throw new Error(`未知的排盤法：${String(plate)}（只认 "zhuan-pan" 或 "fei-pan"）`);
+    return by(地盤干, 遁干, 時干);
+};
+
+/**
+ * 九星旺相（烟波钓叟赋）：月令与星同行为相，星生月令为旺，月令生星（父母）为废，星克月令（财）为休，月令克星（鬼）为囚。
+ * 月令五行取月支五行（@iching/core `BRANCH_ELEMENTS`）。
+ */
+const 九星旺相 = (星: 九星, 月支: 地支): 旺相 => {
+    const 星行 = 九星五行表[星];
+    const 月行 = BRANCH_ELEMENTS[月支];
+    if (星行 === 月行) return "相";
+    if (ELEMENT_GENERATES[星行] === 月行) return "旺";
+    if (ELEMENT_GENERATES[月行] === 星行) return "廢";
+    return ELEMENT_CONTROLS[星行] === 月行 ? "休" : "囚";
 };
 
 const 值使門 = (地盤干: 三奇六儀[], 遁: 遁, 遁干: 六儀, 時干: 天干): [八門, 宮位] => {
@@ -178,18 +238,19 @@ const 宮位地支 = (宮位: 宮位): 地支[] => {
     return 宮位地支表[宮位];
 };
 
-const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule): QimenPan => {
+const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule, method: 定局法, plate: 排盤法): QimenPan => {
     const [yearStem, monthStem, dayStem, hourStem] = LunarUtil.八字(time, dayBoundaryRule);
-    const monthGan = monthStem[1] as 地支;
+    const monthZhi = monthStem[1] as 地支;
 
     const hourGan = hourStem[0] as 天干;
     const hourZhi = hourStem[1] as 地支;
 
     const solarTermName = LunarUtil.節氣(time);
+    const ju = 定局(time, dayBoundaryRule, method);
 
-    const yinOrYangDun = 陰遁或陽遁(solarTermName);
+    const yinOrYangDun = 陰遁或陽遁(ju.節氣);
     const upperMiddleLowerSector = 求上中下元(dayStem);
-    const inning = 求局數(solarTermName, upperMiddleLowerSector);
+    const inning = 求局數(ju.節氣, upperMiddleLowerSector);
 
     const daysHead = 求旬首(hourStem);
     const dunGan = 遁干(daysHead);
@@ -197,8 +258,8 @@ const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule
     // 地盤干
     const earthGans = 地盤干(yinOrYangDun, inning);
 
-    // 天盤干
-    const skyGans = 天盤干(earthGans, dunGan, hourGan);
+    // 天盤：九星與天盤干
+    const sky = 排天盤(earthGans, dunGan, hourGan, plate);
 
     const [headStar, headCell] = 值符落宮(earthGans, dunGan, hourGan);
     const [emissaryDoor, emissaryCell] = 值使門(earthGans, yinOrYangDun, dunGan, hourGan);
@@ -206,17 +267,8 @@ const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule
     // 八神
     const eightGods = 求八神(earthGans, yinOrYangDun, dunGan, hourGan);
 
-    // 九星
-    const nineStars = 求九星(earthGans, dunGan, hourGan);
-
     // 八門
     const eightDoors = 求八門(emissaryDoor, emissaryCell);
-
-    // 天乙
-    const tianYiStar = 天乙(skyGans, nineStars, hourGan);
-
-    // 旺相休囚死
-    const seasonCycle = 旺相休囚死(monthGan);
 
     // 空亡
     const voidZhis = 空亡(daysHead);
@@ -237,17 +289,20 @@ const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule
         值使門: emissaryDoor,
         值使落宮: emissaryCell,
         空亡: voidZhis,
-        天乙星: tianYiStar,
         驛馬: horse,
         節氣: solarTermName,
-        旺相休囚死: seasonCycle,
+        定局法: method,
+        排盤法: plate,
+        局節氣: ju.節氣,
+        置閏: ju.置閏,
         九宮: earthGans.map(
             (_, index) =>
                 ({
                     八神: eightGods[index],
-                    九星: nineStars[index],
+                    九星: sky.九星[index],
+                    旺相: sky.九星[index] ? 九星旺相(sky.九星[index], monthZhi) : undefined,
                     八門: eightDoors[index],
-                    天盤干: index === nineStars.indexOf("天芮") ? [skyGans[index], earthGans[4]] : skyGans[index] ? [skyGans[index]] : [],
+                    天盤干: sky.天盤干[index],
                     地盤干: index === 1 ? [earthGans[index], earthGans[4]] : [earthGans[index]],
                     宮位: 宮位飛星序[index],
                     是否空亡: voidZhis.some(_ => 宮位地支(宮位飛星序[index]).includes(_)),
@@ -258,6 +313,7 @@ const create = (time: WallClockTime, dayBoundaryRule: ImplementedDayBoundaryRule
 };
 
 export const QimenUtil = Object.freeze({
+    定局,
     陰遁或陽遁,
     上中下元: 求上中下元,
     局數: 求局數,
@@ -267,12 +323,14 @@ export const QimenUtil = Object.freeze({
     天盤干,
     八神: 求八神,
     九星: 求九星,
+    飛盤,
+    轉盤,
+    排天盤,
     值符落宮,
     值使門,
     八門: 求八門,
     空亡,
     驛馬,
-    天乙,
-    旺相休囚死,
+    九星旺相,
     create,
 });

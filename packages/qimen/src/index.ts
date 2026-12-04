@@ -2,20 +2,22 @@
  * 奇門遁甲排盤系統
  *
  * 奇門遁甲排盤：自 astrozi-ai/qimen `packages/qimen-core`（ab1f4ad）迁入，规则出处与待补清单见 `./provenance.ts`。
+ * 定局法由調用方每次選：`"zhi-run"` 超神接氣置閏（`./ZhiRunUtil.ts`），`"chai-bu"` 拆補；盤上 `定局法`、`局節氣`、`置閏` 記所用之局。
+ * 排盤法亦由調用方每次選：`"fei-pan"` 飛盤、`"zhuan-pan"` 轉盤；盤上 `排盤法` 記之。
  *
  * @example
  * ```typescript
  * import {QimenUtil} from "@iching/qimen";
  *
- * const pan = QimenUtil.create({year: 2024, month: 5, day: 10, hour: 14, minute: 30, second: 0}, "zi-hour-23");
+ * const pan = QimenUtil.create({year: 2024, month: 5, day: 10, hour: 14, minute: 30, second: 0}, "zi-hour-23", "zhi-run", "zhuan-pan");
  * ```
  *
  * @packageDocumentation
  */
 
 // 主要工具類
-export {QIMEN_LINEAGE, QIMEN_RULE_PROVENANCE} from "./provenance.ts";
-export type {QimenRuleProvenance, QimenRuleStatus} from "./provenance.ts";
+export {QIMEN_LINEAGE, QIMEN_RULE_PROVENANCE, QIMEN_SOURCE_EXPORT} from "./provenance.ts";
+export type {QimenRuleProvenance, QimenRuleStatus, QimenSourceQuote} from "./provenance.ts";
 export {QimenUtil} from "./QimenUtil.ts";
 export {LunarUtil} from "./LunarUtil.ts";
 export {QimenFormatUtil} from "./FormatUtil.ts";
@@ -41,6 +43,8 @@ export type {
     遁,
     局數,
     節氣,
+    定局法,
+    排盤法,
     八字,
 
     // 九宮要素
@@ -49,6 +53,7 @@ export type {
     九星,
     八門,
     四驛馬,
+    旺相,
 
     // 數據結構
     QimenCell,
@@ -75,6 +80,6 @@ export {
     上中下元表,
     節氣遁表,
     局數表,
-    旺相休囚死表,
+    九星五行表,
     宮位地支表,
 } from "./dictionary.ts";

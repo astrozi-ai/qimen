@@ -151,12 +151,6 @@ describe("QimenUtil", () => {
         expect(QimenUtil.九星(地盤干, "己", "癸")).toEqual(["天心", "天英", "天任", "天冲", undefined, "天柱", "天芮", "天蓬", "天輔"]);
     });
 
-    it("天乙", () => {
-        expect(QimenUtil.天乙(["癸", "丁", "丙", "乙", undefined, "己", "庚", "辛", "壬"], ["天蓬", "天芮", "天冲", "天輔", undefined, "天心", "天柱", "天任", "天英"], "甲")).toEqual("天禽");
-        expect(QimenUtil.天乙(["丙", "己", "壬", "丁", undefined, "辛", "癸", "乙", "庚"], ["天冲", "天心", "天英", "天芮", undefined, "天任", "天蓬", "天輔", "天柱"], "乙")).toEqual("天輔");
-        expect(QimenUtil.天乙(["乙", "癸", "丁", "庚", undefined, "丙", "辛", "壬", "己"], ["天輔", "天蓬", "天芮", "天柱", undefined, "天冲", "天任", "天英", "天心"], "丙")).toEqual("天冲");
-    });
-
     it("值符落宮", () => {
         const 地盤干: 三奇六儀[] = ["癸", "丁", "丙", "乙", "戊", "己", "庚", "辛", "壬"];
         expect(QimenUtil.值符落宮(地盤干, "戊", "甲")).toEqual(["天禽", "中五宮"]);
@@ -264,20 +258,5 @@ describe("QimenUtil", () => {
         expect(QimenUtil.驛馬("申")).toEqual("寅");
         expect(QimenUtil.驛馬("子")).toEqual("寅");
         expect(QimenUtil.驛馬("辰")).toEqual("寅");
-    });
-
-    it("旺相休囚死", () => {
-        expect(QimenUtil.旺相休囚死("子")).toEqual(["水", "木", "金", "土", "火"]);
-        expect(QimenUtil.旺相休囚死("丑")).toEqual(["土", "金", "火", "木", "水"]);
-        expect(QimenUtil.旺相休囚死("寅")).toEqual(["木", "火", "水", "金", "土"]);
-        expect(QimenUtil.旺相休囚死("卯")).toEqual(["木", "火", "水", "金", "土"]);
-        expect(QimenUtil.旺相休囚死("辰")).toEqual(["土", "金", "火", "木", "水"]);
-        expect(QimenUtil.旺相休囚死("巳")).toEqual(["火", "土", "木", "水", "金"]);
-        expect(QimenUtil.旺相休囚死("午")).toEqual(["火", "土", "木", "水", "金"]);
-        expect(QimenUtil.旺相休囚死("未")).toEqual(["土", "金", "火", "木", "水"]);
-        expect(QimenUtil.旺相休囚死("申")).toEqual(["金", "水", "土", "火", "木"]);
-        expect(QimenUtil.旺相休囚死("酉")).toEqual(["金", "水", "土", "火", "木"]);
-        expect(QimenUtil.旺相休囚死("戌")).toEqual(["土", "金", "火", "木", "水"]);
-        expect(QimenUtil.旺相休囚死("亥")).toEqual(["水", "木", "金", "土", "火"]);
     });
 });
