@@ -33,6 +33,6 @@ import { QimenUtil } from "@iching/qimen";
 const pan = QimenUtil.create({ year: 2024, month: 5, day: 10, hour: 14, minute: 30, second: 0 }, "zi-hour-23", "zhi-run", "zhuan-pan", "ji-kun", "shi-zhi");
 ```
 
-Every rule is listed in `src/provenance.ts`. Most chart rules (阴阳遁, 符头, 置闰, 局数, 地盘, 旬首, 旬空, 值符, 值使, 寄坤二, 九星, 八门, 八神, 飞盘, 天乙, 驿马表) cite the classical text with fixed Wikisource revisions; the rest are still `unresolved` or `contested` and are not settled defaults. ESM only; types included.
+Every rule is listed in `src/provenance.ts`. Most chart rules (阴阳遁, 符头, 置闰, 局数, 地盘, 旬首, 旬空, 值符, 值使, 寄坤二, 九星, 八门, 八神 and 八神 when 值符 is in 中五 under 转盘, 飞盘, 天乙, 驿马表, the branches of each palace) cite the classical text with fixed Wikisource revisions; the rest are still `unresolved` or `contested` and are not settled defaults. ESM only; types included.
 
-By [AstroZi](https://astrozi.ai) · MIT
+By [AstroZi](https://astrozi.ai) · Apache-2.0

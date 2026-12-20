@@ -12,7 +12,7 @@
     "排盘",
     "术数"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -25,7 +25,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
@@ -38,10 +39,9 @@
   "homepage": "https://github.com/astrozi-ai/qimen#readme",
   "bugs": "https://github.com/astrozi-ai/qimen/issues",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "dependencies": {
-    "@iching/core": "0.4.0"
+    "@iching/core": "0.8.0"
   }
 }
