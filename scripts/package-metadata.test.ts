@@ -20,16 +20,20 @@ describe.each(packageDirs)("packages/%s", (dir) => {
     expect(pkg.name).toMatch(/^@(iching|astrozi)\//);
   });
 
-  test("is MIT and ships its LICENSE and README", () => {
-    expect(pkg.license).toBe("MIT");
-    expect(existsSync(join(pkgPath, "LICENSE"))).toBe(true);
+  // Every package is Apache-2.0 with its own NOTICE (author 2026-12-20: 「全部统一apache 2.0」).
+  test("is Apache-2.0 and ships its LICENSE, NOTICE and README", () => {
+    expect(pkg.license).toBe("Apache-2.0");
+    expect(readFileSync(join(pkgPath, "LICENSE"), "utf8")).toBe(readFileSync(join(root, "LICENSE"), "utf8"));
+    expect(existsSync(join(pkgPath, "NOTICE"))).toBe(true);
     expect(existsSync(join(pkgPath, "README.md"))).toBe(true);
   });
 
-  test("points at this repository and publishes publicly with provenance", () => {
+  // Provenance comes from `npm publish --provenance` in release.yml, not publishConfig:
+  // npm and bun refuse publishConfig.provenance on a local publish (fortune-algo ADR-0005 §3).
+  test("points at this repository and publishes publicly", () => {
     expect(pkg.repository.url).toBe("git+https://github.com/astrozi-ai/qimen.git");
     expect(pkg.repository.directory).toBe(`packages/${dir}`);
-    expect(pkg.publishConfig).toEqual({ access: "public", provenance: true });
+    expect(pkg.publishConfig).toEqual({ access: "public" });
   });
 
   test.runIf(EXPORTED.has(dir))("is an export with a source.json for this name and version", () => {
@@ -42,7 +46,7 @@ describe.each(packageDirs)("packages/%s", (dir) => {
 
   test.runIf(EXPORTED.has(dir))("publishes built ESM and declarations for every subpath, never its source", () => {
     expect(pkg.private).toBeUndefined();
-    expect(pkg.files).toEqual(["dist", "README.md", "LICENSE"]);
+    expect(pkg.files).toEqual(["dist", "README.md", "LICENSE", "NOTICE"]);
     expect(pkg.scripts.build).toBe("tsc -p tsconfig.build.json");
     for (const entry of Object.values<{ types: string; import: string }>(pkg.exports)) {
       expect(entry.types).toMatch(/^\.\/dist\/.+\.d\.ts$/);
