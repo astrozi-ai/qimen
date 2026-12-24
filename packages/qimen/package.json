@@ -42,6 +42,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@iching/core": "0.8.1"
+    "@iching/core": "0.8.2"
   }
 }
