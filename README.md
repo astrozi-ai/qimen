@@ -30,4 +30,4 @@ bun run check
 
 ## License
 
-[Apache-2.0](LICENSE) © AstroZi. Package versions already published to npm stay under MIT.
+[Apache-2.0](LICENSE) © AstroZi

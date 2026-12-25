@@ -4,12 +4,12 @@
   "version": "0.0.0",
   "source": {
     "repository": "fortune-algo",
-    "commit": "1ddd2939cf8c0ac42c0c72ec10c5a8b374b83ef1",
+    "commit": "ec34e0f4f155a8e5eca3a6275c415a4608b47915",
     "path": "open/qimen",
     "dirty": false
   },
   "tree": {
     "algorithm": "sha256",
-    "digest": "b4b7a5bd610f1da16401623ebdf61ddb730902f2fa0863b307e5142442b412e7"
+    "digest": "f4fb12b23e4f7a7d7a3123a1922ffd383058fec02dc47d089f2ce2e7b8bfcad5"
   }
 }
